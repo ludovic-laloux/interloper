@@ -128,7 +128,7 @@ class Game:
         self.screen_height = 720
         self.screen = pygame.display.set_mode(
             (self.screen_width, self.screen_height),
-            pygame.NOFRAME,
+            pygame.NOFRAME
         )
         pygame.mouse.set_visible(False)
 
