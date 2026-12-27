@@ -1,6 +1,7 @@
 import pygame, sys
 from pytmx.util_pygame import load_pygame
 
+
 class World:
     def __init__(self, screen_width, screen_height, tmx_data):
         width = tmx_data.width * tmx_data.tilewidth
@@ -55,6 +56,26 @@ class World:
         self.mask = pygame.mask.from_surface(
             pygame.transform.scale(solid, self.rect.size)
         )
+
+        self.trees = []
+        for obj in tmx_data.objects:
+            if obj.name == "tree" and obj.image:
+                image = pygame.transform.scale(
+                    obj.image,
+                    (round(obj.image.get_width() * zoom), round(obj.image.get_height() * zoom)),
+                )
+                rect = image.get_rect(topleft=(round(obj.x * zoom), round(obj.y * zoom)))
+                self.trees.append((image, rect))
+
+                props = tmx_data.get_tile_properties_by_gid(obj.gid) or {}
+                for box in props.get("colliders", []):
+                    trunk = pygame.Rect(
+                        rect.x + round(box.x * zoom),
+                        rect.y + round(box.y * zoom),
+                        round(box.width * zoom),
+                        round(box.height * zoom),
+                    )
+                    self.mask.draw(pygame.mask.Mask(trunk.size, fill=True), trunk.topleft)
 
     def update_camera(self, target_rect):
         self.offset.x = target_rect.centerx - self.screen_width / 2
@@ -203,11 +224,16 @@ class Game:
         self.missions.update(self.player, dt)
 
     def draw(self):
+        offset = self.world.offset
+        self.screen.fill("black")
         self.world.draw(self.screen)
-        self.player.draw(self.screen, self.world.offset)
-        self.missions.draw(self.screen, self.world.offset)
-        self.missions.draw_ui(self.screen)
+        self.missions.draw(self.screen, offset)
 
+        items = self.world.trees + [(self.player.surf, self.player.rect)]
+        for image, rect in sorted(items, key=lambda item: item[1].bottom):
+            self.screen.blit(image, rect.move(-round(offset.x), -round(offset.y)))
+
+        self.missions.draw_ui(self.screen)
         pygame.display.update()
 
     def run(self):
