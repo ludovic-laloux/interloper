@@ -1,9 +1,13 @@
-import pygame
-
+import pygame, sys
+from pytmx.util_pygame import load_pygame
 
 class World:
-    def __init__(self, screen_width, screen_height, width=3000, height=2000):
+    def __init__(self, screen_width, screen_height, tmx_data):
+        width = tmx_data.width * tmx_data.tilewidth
+        height = tmx_data.height * tmx_data.tileheight
+
         self.surface = pygame.Surface((width, height))
+
         self.rect = self.surface.get_rect()
         self.offset = pygame.Vector2()
 
@@ -18,6 +22,40 @@ class World:
         self.screen_width = screen_width
         self.screen_height = screen_height
 
+        for layer in tmx_data.visible_layers:
+            if hasattr(layer, "data"):
+                for x, y, surf in layer.tiles():
+                    self.surface.blit(surf, (x * tmx_data.tilewidth, y * tmx_data.tileheight))
+
+        solid = pygame.Surface((width, height), pygame.SRCALPHA)  # transparent
+
+        for obj in tmx_data.objects:
+            if obj.type == "ground" and obj.image:
+                self.surface.blit(obj.image, (obj.x, obj.y))
+
+            if obj.type == "shape":
+                if obj.name == "marker":
+                    pygame.draw.circle(solid, "white", (obj.x, obj.y), 2)
+                elif obj.name == "rectangle":
+                    pygame.draw.rect(solid, "white", (obj.x, obj.y, obj.width, obj.height))
+                elif obj.name == "ellipse":
+                    pygame.draw.ellipse(solid, "white", (obj.x, obj.y, obj.width, obj.height))
+                elif obj.name == "polygon":
+                    pygame.draw.polygon(solid, "white", [(p.x, p.y) for p in obj.points])
+
+        self.surface.blit(solid, (0, 0))
+
+        # zoom in: the screen shows only part of the map
+        zoom = max(5, screen_width / width, screen_height / height)
+        self.surface = pygame.transform.scale(
+            self.surface, (round(width * zoom), round(height * zoom))
+        )
+        self.rect = self.surface.get_rect()
+
+        self.mask = pygame.mask.from_surface(
+            pygame.transform.scale(solid, self.rect.size)
+        )
+
     def update_camera(self, target_rect):
         self.offset.x = target_rect.centerx - self.screen_width / 2
         self.offset.y = target_rect.centery - self.screen_height / 2
@@ -31,7 +69,6 @@ class World:
             (-round(self.offset.x), -round(self.offset.y)),
         )
 
-
 class Player:
     def __init__(self, world):
         self.surf = pygame.Surface((20, 20))
@@ -39,9 +76,12 @@ class Player:
         self.rect = self.surf.get_rect(center=world.rect.center)
         self.position = pygame.Vector2(self.rect.topleft)
         self.speed = 250
+        self.sprinting = False
+        self.mask = pygame.mask.Mask(self.rect.size, fill=True)
 
     def get_movement(self):
         keys = pygame.key.get_pressed()
+        self.sprinting = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
 
         movement = pygame.Vector2(
             keys[pygame.K_d] - keys[pygame.K_q],
@@ -49,34 +89,40 @@ class Player:
         )
 
         return movement.normalize() if movement else movement
-
+    
     def update(self, movement, dt, world):
-        self.position += movement * self.speed * dt
+        speed = self.speed * (2.4 if self.sprinting else 1.0)
+        step = movement * speed * dt
 
-        self.position.x = max(
-            0, min(self.position.x, world.rect.width - self.rect.width)
-        )
-        self.position.y = max(
-            0, min(self.position.y, world.rect.height - self.rect.height)
-        )
+        # One axis at a time, so you can slide along walls.
+        self.move(step.x, 0, world)
+        self.move(0, step.y, world)
 
+    def move(self, dx, dy, world):
+        old_position = self.position.copy()
+
+        self.position.x = max(0, min(self.position.x + dx, world.rect.width - self.rect.width))
+        self.position.y = max(0, min(self.position.y + dy, world.rect.height - self.rect.height))
         self.rect.topleft = (round(self.position.x), round(self.position.y))
 
+        if world.mask.overlap(self.mask, self.rect.topleft):
+            self.position = old_position
+            self.rect.topleft = (round(old_position.x), round(old_position.y))
+            
     def draw(self, screen, offset):
         screen.blit(
             self.surf,
             (self.rect.x - round(offset.x), self.rect.y - round(offset.y)),
         )
 
-
 class Missions:
     def __init__(self):
-        self.goal_center = pygame.Vector2(2500, 1500)
-        self.goal_radius = 30
+        self.goal_center = pygame.Vector2(1200, 700)
+        self.goal_radius = 50
         self.goal_visible = True
         self.complete = False
         self.complete_timer = 0.0
-        self.font = pygame.font.Font(None, 40)
+        self.font = pygame.font.Font(None, 60)
 
     def update(self, player, dt):
         if self.complete:
@@ -102,23 +148,24 @@ class Missions:
         if self.goal_visible:
             pygame.draw.circle(
                 screen,
-                "white",
+                "black",
                 (
                     round(self.goal_center.x - offset.x),
                     round(self.goal_center.y - offset.y),
                 ),
                 self.goal_radius,
-                width=3,
+                width=5,
             )
 
     def draw_ui(self, screen):
         if self.complete_timer > 0:
-            text = self.font.render("MISSION COMPLETE!", True, "white")
-            screen.blit(text, (30, 30))
+            text = self.font.render("MISSION COMPLETE!", True, "black")
+            text.set_alpha(180)
+            screen.blit(text, text.get_rect(topleft= (30,30)))
         elif not self.complete:
-            text = self.font.render("WALK TO THE MARKED LOCATION", True, "white")
-            screen.blit(text, (30, 30))
-
+            text = self.font.render("WALK TO THE MARKED LOCATION", True, "black")
+            text.set_alpha(180)
+            screen.blit(text, text.get_rect(topleft= (30,30)))
 
 class Game:
     def __init__(self):
@@ -135,7 +182,10 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
 
-        self.world = World(self.screen_width, self.screen_height)
+        tmx_data = load_pygame("../data/tmx/world.tmx")
+
+        self.world = World(self.screen_width, self.screen_height, tmx_data)
+
         self.player = Player(self.world)
         self.missions = Missions()
 
@@ -169,7 +219,6 @@ class Game:
             self.draw()
 
         pygame.quit()
-
 
 if __name__ == "__main__":
     game = Game()
