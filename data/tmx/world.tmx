@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="10" height="10" tilewidth="32" tileheight="32" infinite="0" nextlayerid="4" nextobjectid="101">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="10" height="10" tilewidth="32" tileheight="32" infinite="0" nextlayerid="4" nextobjectid="149">
  <tileset firstgid="1" source="../tsx/tiles.tsx"/>
+ <tileset firstgid="26" source="../tsx/objects.tsx"/>
  <layer id="1" name="ground" width="10" height="10">
   <data encoding="csv">
-5,6,7,5,6,7,5,13,14,5,
-5,6,7,5,6,7,5,6,16,1,
-5,6,7,5,6,16,1,4,8,9,
-9,13,14,9,6,8,9,12,7,5,
-5,5,5,5,5,7,5,6,7,5,
-9,12,8,9,12,7,5,6,7,5,
-5,6,7,5,13,14,5,6,7,5,
-5,6,7,5,6,7,5,6,16,1,
-5,6,7,5,6,7,5,6,8,9,
-5,13,14,5,6,7,5,6,7,5
+6,7,8,6,7,8,6,20,15,6,
+6,7,8,6,7,8,6,7,5,1,
+6,7,8,6,7,5,1,18,9,11,
+11,16,17,11,12,9,11,14,8,6,
+6,6,6,6,6,8,6,7,8,6,
+11,14,9,11,14,8,6,7,8,6,
+6,7,8,6,20,15,6,7,8,6,
+6,7,8,6,7,8,6,7,5,1,
+6,7,8,6,7,8,6,7,9,11,
+11,16,17,11,12,8,6,7,8,6
 </data>
  </layer>
  <objectgroup id="2" name="objects">
@@ -81,5 +82,50 @@
   <object id="100" name="polygon" type="shape" x="9.5625" y="286.625">
    <polygon points="0,0 -7.25,2.3125 -0.375,2.25 -8.25,4.875 0.1875,4.8125 -8.4375,7.75 0.125,7.3125 -8.8125,10.0625 8.5,10 1.0625,7.4375 7.8125,7.75 0.9375,4.75 5.8125,4.6875 1,2.25 4.375,2.1875"/>
   </object>
+  <object id="101" name="tree" type="vegetation" gid="29" x="91.3219" y="238.613" width="32" height="32"/>
+  <object id="102" name="tree" type="vegetation" gid="29" x="104.073" y="277.929" width="32" height="32"/>
+  <object id="103" name="tree" type="vegetation" gid="29" x="90.7906" y="302.9" width="32" height="32"/>
+  <object id="104" name="tree" type="vegetation" gid="29" x="104.073" y="323.621" width="32" height="32"/>
+  <object id="105" name="tree" type="vegetation" gid="30" x="-3.24888" y="119.603" width="32" height="32"/>
+  <object id="106" name="tree" type="vegetation" gid="30" x="3.12668" y="115.352" width="32" height="32"/>
+  <object id="107" name="tree" type="vegetation" gid="30" x="-3.78018" y="106.852" width="32" height="32"/>
+  <object id="108" name="tree" type="vegetation" gid="30" x="8.97094" y="92.5067" width="32" height="32"/>
+  <object id="109" name="tree" type="vegetation" gid="30" x="-2.18629" y="80.8182" width="32" height="32"/>
+  <object id="110" name="tree" type="vegetation" gid="30" x="4.72057" y="75.5052" width="32" height="32"/>
+  <object id="111" name="tree" type="vegetation" gid="30" x="1.00149" y="49.4717" width="32" height="32"/>
+  <object id="112" name="tree" type="vegetation" gid="30" x="4.72057" y="46.2839" width="32" height="32"/>
+  <object id="113" name="tree" type="vegetation" gid="30" x="-1.65499" y="33.0015" width="32" height="32"/>
+  <object id="114" name="tree" type="vegetation" gid="30" x="-8.56185" y="23.4382" width="32" height="32"/>
+  <object id="115" name="tree" type="vegetation" gid="30" x="9.50224" y="25.032" width="32" height="32"/>
+  <object id="116" name="tree" type="vegetation" gid="30" x="-5.90536" y="65.9419" width="32" height="32"/>
+  <object id="117" name="tree" type="vegetation" gid="30" x="14.2839" y="63.2854" width="32" height="32"/>
+  <object id="118" name="tree" type="vegetation" gid="28" x="93.4471" y="35.658" width="32" height="32"/>
+  <object id="119" name="tree" type="vegetation" gid="28" x="106.73" y="59.035" width="32" height="32"/>
+  <object id="120" name="tree" type="vegetation" gid="28" x="92.9158" y="77.0991" width="32" height="32"/>
+  <object id="121" name="tree" type="vegetation" gid="28" x="106.198" y="94.1006" width="32" height="32"/>
+  <object id="122" name="tree" type="vegetation" gid="27" x="197.581" y="59.035" width="32" height="32"/>
+  <object id="123" name="tree" type="vegetation" gid="27" x="185.893" y="35.1267" width="32" height="32"/>
+  <object id="124" name="tree" type="vegetation" gid="27" x="204.488" y="33.0015" width="32" height="32"/>
+  <object id="125" name="tree" type="vegetation" gid="26" x="282.589" y="114.29" width="32" height="32"/>
+  <object id="126" name="tree" type="vegetation" gid="26" x="298.528" y="138.73" width="32" height="32"/>
+  <object id="127" name="tree" type="vegetation" gid="26" x="298.528" y="138.73" width="32" height="32"/>
+  <object id="129" name="tree" type="vegetation" gid="26" x="293.746" y="173.264" width="32" height="32"/>
+  <object id="130" name="tree" type="vegetation" gid="26" x="295.871" y="207.267" width="32" height="32"/>
+  <object id="131" name="tree" type="vegetation" gid="26" x="282.057" y="225.331" width="32" height="32"/>
+  <object id="132" name="tree" type="vegetation" gid="26" x="285.245" y="305.557" width="32" height="32"/>
+  <object id="133" name="tree" type="vegetation" gid="29" x="296.402" y="320.433" width="32" height="32"/>
+  <object id="135" name="tree" type="vegetation" gid="27" x="277.807" y="318.308" width="32" height="32"/>
+  <object id="136" name="tree" type="vegetation" gid="28" x="278.87" y="164.232" width="32" height="32"/>
+  <object id="137" name="tree" type="vegetation" gid="30" x="280.995" y="31.9389" width="32" height="32"/>
+  <object id="138" name="tree" type="vegetation" gid="30" x="273.025" y="25.5633" width="32" height="32"/>
+  <object id="139" name="tree" type="vegetation" gid="30" x="273.025" y="25.5633" width="32" height="32"/>
+  <object id="140" name="tree" type="vegetation" gid="30" x="282.057" y="21.313" width="32" height="32"/>
+  <object id="141" name="tree" type="vegetation" gid="30" x="297.465" y="33.5328" width="32" height="32"/>
+  <object id="142" name="tree" type="vegetation" gid="30" x="297.465" y="33.5328" width="32" height="32"/>
+  <object id="143" name="tree" type="vegetation" gid="30" x="290.027" y="33.5328" width="32" height="32"/>
+  <object id="144" name="tree" type="vegetation" gid="30" x="293.125" y="20.5313" width="32" height="32"/>
+  <object id="145" name="tree" type="vegetation" gid="30" x="289.375" y="21.25" width="32" height="32"/>
+  <object id="146" name="tree" type="vegetation" gid="30" x="277.625" y="19.5313" width="32" height="32"/>
+  <object id="147" name="tree" type="vegetation" gid="30" x="302.364" y="20.6364" width="32" height="32"/>
  </objectgroup>
 </map>
